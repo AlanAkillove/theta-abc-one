@@ -24,7 +24,13 @@ def gap(h):
 
 if __name__ == "__main__":
     terms = json.loads((Path(__file__).parent / "evidence/data/defect_two_phi.json").read_text())["terms"]
+    if not __debug__:
+        raise RuntimeError("Run the verifier without -O")
     assert len(terms) == 116
+    assert all(type(t["coef"]) is int and len(t["exp"]) == 3 and
+               all(type(e) is int and 0 <= e <= 6 for e in t["exp"]) for t in terms)
+    assert len({tuple(t["exp"]) for t in terms}) == 116
+    assert max(sum(t["exp"]) for t in terms) == 9
     for a, b, c in product(range(1, 8), repeat=3):
         phi = sum(t["coef"] * prod(m**x for m, x in zip((a, b, c), t["exp"])) for t in terms)
         assert phi == 144 * gap(counts(a, b, c)), (a, b, c)
