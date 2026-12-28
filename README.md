@@ -8,6 +8,25 @@ For the graph $\Theta(a,b,c,1)$, how does changing one path affect the log-conca
 | 25,26,26 | 17850 | 933425 | 49120475 | −5518248125 |
 | 26,26,26 | 18551 | 983775 | 52954525 | −14546142650 |
 
+## Short proof for all path lengths
+
+The [two-page note](https://github.com/AlanAkillove/theta-u34/blob/main/paper/DirectEdge.pdf)
+groups pairs by labelled union. Its fourth class is always empty or a singleton.
+This covers every positive index except two, including one and three, without
+the low-degree certificates below. The proof of [direct_edge](https://github.com/AlanAkillove/theta-u34/blob/main/formalization/DirectEdge.lean)
+uses this special case directly. The same file gives three short binomial
+formulas for the coefficients defining $\Phi=144(h_2^2-h_1h_3)$.
+
+The [obstruction identity](https://github.com/AlanAkillove/theta-u34/blob/main/formalization/Obstruction.lean)
+separates the contribution of the union $(3,3,3,1)$ from the nonnegative remainder.
+
+$$
+h_2^2-h_1h_3=R(a,b,c)-27\binom a3\binom b3\binom c3,\qquad R(a,b,c)\ge0.
+$$
+
+Thus every index is log-concave when at least one of $a,b,c$ is at most two.
+The scripts below provide independent checks and the expanded polynomial.
+
 ## Reproduce
 
 Use Python 3.12 with its standard library and assertions enabled. Run from the repository root.
@@ -27,7 +46,7 @@ The dual has four parallel classes of sizes $a,b,c,1$. A selection meeting $k$ c
 
 ## Scope
 
-The working manuscript argues that only defect two can fail. Its proof uses ratio comparisons and blockwise compensation. The last two scripts check low-defect coefficient signs and finite block identities. A negative individual block at defect three explains why the low-defect calculation matters. The general proof has no Lean verification here.
+The working manuscript argues that only defect two can fail. Its proof uses ratio comparisons and blockwise compensation. The last two scripts check low-defect coefficient signs and finite block identities. A negative individual block at defect three explains why the low-defect calculation matters. The general Lean proof is maintained in the linked four-path repository.
 
 See the [diagonal Lean project](https://github.com/AlanAkillove/theta-nnn-one-lean). AI tools assisted the research and preparation of these examples.
 
