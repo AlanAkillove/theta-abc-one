@@ -1,59 +1,60 @@
-# Three path lengths and one direct edge
+# Three paths and one direct edge
 
-For the graph $\Theta(a,b,c,1)$, how does changing one path affect the log-concavity of flat counts? Starting at $(26,26,26,1)$, shortening one long path still leaves a negative gap. The 78-edge example also appears in [Divoux, Larson, Lowen and Wang, Example 2.2](https://arxiv.org/pdf/2608.07342#page=5). We reproduce it here without a minimality claim.
+**Study II** · [Two-page proof](https://github.com/AlanAkillove/theta-u34/blob/52e97c8/paper/DirectEdge.pdf) · [Lean obstruction identity](https://github.com/AlanAkillove/theta-u34/blob/52e97c8/formalization/Obstruction.lean) · [Series overview](https://github.com/AlanAkillove/theta-matroids)
 
-| Long paths | $h_1$ | $h_2$ | $h_3$ | $h_2^2-h_1h_3$ |
-|---|---:|---:|---:|---:|
-| 25,25,25 | 16525 | 839400 | 42240450 | 6568923750 |
-| 25,26,26 | 17850 | 933425 | 49120475 | −5518248125 |
-| 26,26,26 | 18551 | 983775 | 52954525 | −14546142650 |
-
-## Short proof for all path lengths
-
-The [two-page note](https://github.com/AlanAkillove/theta-u34/blob/main/paper/DirectEdge.pdf)
-groups pairs by labelled union. Its fourth class is always empty or a singleton.
-This covers every positive index except two, including one and three, without
-the low-degree certificates below. The proof of [direct_edge](https://github.com/AlanAkillove/theta-u34/blob/main/formalization/DirectEdge.lean)
-uses this special case directly. The same file gives three short binomial
-formulas for the coefficients defining $\Phi=144(h_2^2-h_1h_3)$.
-
-The [obstruction identity](https://github.com/AlanAkillove/theta-u34/blob/main/formalization/Obstruction.lean)
-separates the contribution of the union $(3,3,3,1)$ from the nonnegative remainder.
+In $\Theta(a,b,c,1)$ the three long paths can vary independently.
+Let $h_k$ count the flats of corank $k$ in the graphic matroid.
+**Only corank two can fail.** The following identity explains where
+a negative sign can come from.
 
 $$
 h_2^2-h_1h_3=R(a,b,c)-27\binom a3\binom b3\binom c3,\qquad R(a,b,c)\ge0.
 $$
 
-Thus every index is log-concave when at least one of $a,b,c$ is at most two.
-The scripts below provide independent checks and the expanded polynomial.
+## Where the loss comes from
 
-## Reproduce
+Complement two flats and hold their labelled union fixed. Its direct
+edge class is empty or a singleton. The [chain argument](https://github.com/AlanAkillove/theta-u34/blob/52e97c8/formalization/CHAINS.md)
+shows that the only union contributing a deficit has class sizes $(3,3,3,1)$.
 
-Use Python 3.12 with its standard library and assertions enabled. Run from the repository root.
+The side containing the direct edge chooses one label in each triple.
+Its partner must take the other two. The nullities are one and three.
+There are $3^3$ ways to make those choices and no pairs with nullities
+two and two. Selecting the triples gives the three binomial factors.
+All other unions contribute to $R$. If any of $a,b,c$ is at most two,
+the loss vanishes and every inequality holds.
+
+## Try one example
+
+The [three-count calculation](direct_edge.py) uses Python's standard
+library. It evaluates the binomial expressions on page 2 of the proof.
 
 ~~~sh
-python code/defect_two_phi.py
-python verify.py
-python code/low_defect_certificates.py
-python code/block_central_descent_verify.py
+python direct_edge.py 25 26 26
 ~~~
 
-The first command regenerates [116 integer coefficients](evidence/data/defect_two_phi.json) for the degree-nine symmetric polynomial $\Phi=144(h_2^2-h_1h_3)$ and checks the diagonal specialization. Each exponent triple is ordered as $(a,b,c)$. The next command independently checks all 343 triples in $[1,7]^3$ and prints the table above.
+~~~text
+h1 h2 h3 = 17850 933425 49120475
+gap = 414277751875 - 419796000000 = -5518248125
+Only corank two fails.
+~~~
 
-## Why the count works
+The negative sign persists after shortening one path of
+[Larson's example](https://arxiv.org/abs/2607.02208). This 78-edge example
+also appears in [Divoux, Larson, Lowen and Wang, Example 2.2](https://arxiv.org/pdf/2608.07342#page=5).
+No minimality claim is made.
 
-The dual has four parallel classes of sizes $a,b,c,1$. A selection meeting $k$ classes has rank $\min(k,3)$. It is cyclic if all four classes occur or if every occupied class contributes at least two elements. Weight each occupancy vector by the product of its binomial multiplicities. Sorting by size minus rank gives $h_d$, the Whitney numbers of the second kind in reverse order. To reach defect at most three, a selection needs at most six elements.
+## Proof and independent checks
 
-## Scope
+The [shared Lean workflow](.github/workflows/four-path.yml) checks the
+[direct-edge theorem and counts](https://github.com/AlanAkillove/theta-u34/blob/52e97c8/formalization/DirectEdge.lean)
+and the obstruction identity at a pinned revision. To repeat it, run
+the [core build](https://github.com/AlanAkillove/theta-u34/blob/52e97c8/PROOF.md).
+The [historical polynomial and finite checks](CHECKS.md) are separate.
+The above proof has no interpolation step.
 
-The working manuscript argues that only defect two can fail. Its proof uses ratio comparisons and blockwise compensation. The last two scripts check low-defect coefficient signs and finite block identities. A negative individual block at defect three explains why the low-defect calculation matters. The general Lean proof is maintained in the linked four-path repository.
+[Study I · Why 26?](https://github.com/AlanAkillove/theta-nnn-one-lean) ·
+[Study III · Four arbitrary lengths](https://github.com/AlanAkillove/theta-u34)
 
-See the [diagonal Lean project](https://github.com/AlanAkillove/theta-nnn-one-lean). AI tools assisted the research and preparation of these examples.
-
-[Theta matroids series](https://github.com/AlanAkillove/theta-matroids) · [Shared definitions and counting formula](https://github.com/AlanAkillove/theta-matroids/blob/main/MATHEMATICS.md)
-
-## Why seven values per variable suffice
-
-Choosing $j$ elements in one class contributes a binomial coefficient of degree $j$ in that class size. The $j-1$ extra parallel elements already contribute that much nullity, so $j\le d+1$. Thus $h_2^2$ and $h_1h_3$ each have degree at most six in **each variable**. The script checks this bound on the stored polynomial too.
-
-Fix two grid coordinates. The difference between the stored polynomial and $144\Delta_2$ has seven roots in the remaining variable and degree at most six. It vanishes identically in that variable. Repeat for the other two coordinates to obtain the identity everywhere. This argument certifies the formula only. Sign estimates at other defects require separate proofs.
+Jianqiu Zheng · Research draft. OpenAI's GPT series assisted with proof
+development, Lean formalization, verification and writing.

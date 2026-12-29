@@ -1,0 +1,26 @@
+name: Four-path proof
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  proof:
+    name: Shared structural proof
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Fetch the reviewed four-path sources
+        uses: actions/checkout@v4
+        with:
+          repository: AlanAkillove/theta-u34
+          ref: 52e97c8678b5b0bb29160fee5afb2954d3ae83d2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check the proof without the example modules
+        working-directory: formalization
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y elan
+          elan toolchain install "$(cat lean-toolchain)"
+          python check.py --core

@@ -4,6 +4,8 @@ from itertools import product
 from math import comb, prod
 from pathlib import Path
 
+from direct_edge import explain, first_three
+
 
 def counts(a, b, c):
     sizes = a, b, c, 1
@@ -37,5 +39,11 @@ if __name__ == "__main__":
     print("343 triples agree")
     for args in [(25, 25, 25), (26, 26, 26), (25, 26, 26)]:
         h = counts(*args)
+        assert tuple(h[1:]) == first_three(*args)
+        actual, remainder, loss = explain(*args)
+        assert actual == gap(h) == remainder - loss and remainder >= 0
         print(args, h, gap(h))
+    assert first_three(1, 1, 1) == (1, 0, 0)
+    assert explain(2, 100, 200)[2] == 0
+    assert explain(10**25, 10**25, 10**25)[0] < 0
     assert h == [1, 17850, 933425, 49120475] and gap(h) == -5518248125
